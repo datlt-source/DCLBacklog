@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google Sheets Logistics Assistant</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="app-sidebar">
+      <div class="sidebar-header">
+        <div class="logo-area">
+          <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M21.21 15.89A10 10 0 1 1 8 2.83M22 12A10 10 0 0 0 12 2v10z"/>
+          </svg>
+          <span class="logo-text">LogiSheet</span>
+        </div>
+        <button class="sidebar-toggle-btn" id="sidebar-toggle" aria-label="Toggle Sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 19l-7-7 7-7"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" id="btn-menu-unassigned">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+          <span class="nav-text" id="lbl-sidebar-t2">Đơn chưa gán chuyến</span>
+        </button>
+
+        <button class="nav-item" id="btn-menu-held">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+            <line x1="12" y1="22.08" x2="12" y2="12"/>
+          </svg>
+          <span class="nav-text" id="lbl-sidebar-t1">Đơn treo luân chuyển</span>
+        </button>
+
+        <div class="nav-separator"></div>
+
+        <button class="nav-item" id="btn-menu-data">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22c5.523 0 10-2.239 10-5V5c0-2.761-4.477-5-10-5S2 2.239 2 5v12c0 2.761 4.477 5 10 5z"/>
+            <path d="M22 5c0 2.761-4.477 5-10 5S2 7.761 2 5"/>
+            <path d="M22 11c0 2.761-4.477 5-10 5S2 13.761 2 11"/>
+          </svg>
+          <span class="nav-text">Tra cứu dữ liệu</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="footer-action-btn" id="btn-open-settings" title="Cài đặt">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span class="footer-btn-text">Cài đặt</span>
+        </button>
+
+        <button class="footer-action-btn" id="btn-theme-toggle" title="Đổi giao diện">
+          <svg class="theme-icon dark-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="theme-icon light-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="18.36" x2="5.64" y2="19.78"/>
+            <line x1="18.36" y1="4.22" x2="19.78" y2="5.64"/>
+          </svg>
+          <span class="footer-btn-text">Chế độ tối</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Panel -->
+    <main class="main-panel">
+      <!-- Top Header -->
+      <header class="main-header">
+        <div class="header-title-area">
+          <h1 id="dashboard-title">Hệ Thống Trợ Lý Logistics</h1>
+          <div class="status-indicator" id="sync-status">
+            <span class="pulse-dot"></span>
+            <span class="status-text" id="sync-status-text">Đã đồng bộ</span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="action-btn accent" id="btn-sync" title="Đồng bộ dữ liệu từ Google Sheets">
+            <svg class="sync-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+            </svg>
+            <span>Đồng bộ dữ liệu</span>
+          </button>
+          
+          <button class="action-btn" id="btn-fullscreen" title="Toàn màn hình">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+            </svg>
+            <span>Toàn màn hình</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Sync Progress Bar Container -->
+      <div class="progress-bar-container hidden" id="sync-progress-container">
+        <div class="progress-bar-label">
+          <span id="sync-progress-message">Đang tải dữ liệu từ Google Sheets...</span>
+          <span id="sync-progress-percent">0%</span>
+        </div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="sync-progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Dashboard Viewport -->
+      <section class="dashboard-viewport" id="viewport">
+        
+        <!-- PANE: UNASSIGNED TRIPS (raw_TTS_chua_gan_chuyen) -->
+        <div class="tab-pane active" id="pane-unassigned">
+          <!-- KPIs -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-icon-wrapper blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                </svg>
+              </div>
+              <div class="kpi-content">
+                <span class="kpi-title">Tổng đơn chưa gán chuyến</span>
+                <span class="kpi-value" id="kpi-unassigned-total">0</span>
+                <span class="kpi-subtext">Cần sắp xếp tuyến đi</span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-icon-wrapper red">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                  <line x1="12" y1="9" x2="12" y2="13"/>
+                  <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+              </div>
+              <div class="kpi-content">
+                <span class="kpi-title">Tồn đọng nghiêm trọng</span>
+                <span class="kpi-value" id="kpi-unassigned-severe">0</span>
+                <span class="kpi-subtext">Trễ trên 120 giờ</span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-icon-wrapper purple">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="18" height="18" rx="2"/>
+                  <path d="M9 17V9l7 4-7 4z"/>
+                </svg>
+              </div>
+              <div class="kpi-content">
+                <span class="kpi-title">Bưu cục phát sinh đơn</span>
+                <span class="kpi-value" id="kpi-unassigned-po">0</span>
+                <span class="kpi-subtext">Có đơn chưa gán</span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-icon-wrapper orange">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+              </div>
+              <div class="kpi-content">
+                <span class="kpi-title">Tỉnh thành phát sinh</span>
+                <span class="kpi-value" id="kpi-unassigned-prov">0</span>
+                <span class="kpi-subtext">Khu vực phân phối</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PO Severe Backlog Leaderboard (NEW) -->
+          <div class="dashboard-section-card border-danger">
+            <div class="section-card-header">
+              <h2 class="section-card-title text-danger">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="section-header-icon">
+                  <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+                </svg>
+                Xếp hạng Bưu cục có đơn tồn đọng nghiêm trọng (&gt;120h)
+              </h2>
+              <span class="section-card-subtitle">Bưu cục có đơn trễ mốc 120–192h và trên 192h — sắp xếp theo tổng đơn trễ giảm dần</span>
+            </div>
+            <div class="severe-leaderboard-container">
+              <table class="leaderboard-table">
+                <thead>
+                  <tr>
+                    <th>Bưu cục</th>
+                    <th style="text-align:center;color:var(--warning);">Tồn đọng 120–192h</th>
+                    <th style="text-align:center;color:var(--danger);">Tồn đọng &gt;192h</th>
+                    <th style="text-align:center;font-weight:700;color:var(--danger);">Tổng đơn trễ</th>
+                    <th style="text-align:center;">Tỉ lệ trễ / Tổng đơn</th>
+                  </tr>
+                </thead>
+                <tbody id="po-severe-unassigned-tbody">
+                  <tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-secondary);">Chưa có dữ liệu. Hãy bấm "Đồng bộ dữ liệu".</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Severe Backlog Leaderboard Table (AM) -->
+          <div class="dashboard-section-card border-danger">
+            <div class="section-card-header">
+              <h2 class="section-card-title text-danger">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="section-header-icon">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                  <line x1="12" y1="9" x2="12" y2="13"/>
+                  <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                Xếp hạng AM có lượng đơn trễ nghiêm trọng (&gt;120h)
+              </h2>
+              <span class="section-card-subtitle">Hiển thị các AM có đơn bị tồn đọng mốc: 120_192h và trên 192h</span>
+            </div>
+            
+            <div class="severe-leaderboard-container">
+              <table class="leaderboard-table">
+                <thead>
+                  <tr>
+                    <th>AM Name (Quản lý)</th>
+                    <th style="text-align: center;">Tồn đọng 120 - 192h</th>
+                    <th style="text-align: center;">Tồn đọng &gt; 192h</th>
+                    <th style="text-align: center; font-weight: 700; color: var(--danger);">Tổng đơn trễ</th>
+                    <th>Trạng thái Cảnh báo</th>
+                  </tr>
+                </thead>
+                <tbody id="severe-leaderboard-tbody">
+                  <tr>
+                    <td colspan="5" style="text-align: center; padding: 20px; color: var(--text-secondary);">
+                      Chưa có dữ liệu. Hãy bấm "Đồng bộ dữ liệu".
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Charts Grid -->
+          <div class="chart-layout-grid">
+            <div class="chart-card">
+              <h2 class="chart-title">Loại đơn hàng chưa gán</h2>
+              <div class="chart-container small-pie">
+                <canvas id="chart-t2-type"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <h2 class="chart-title">Trạng thái vận hành trong ngày</h2>
+              <div class="chart-container small-pie">
+                <canvas id="chart-t2-status"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <h2 class="chart-title">Lượng đơn chưa gán theo AM</h2>
+              <div class="chart-container">
+                <canvas id="chart-t2-am"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card span-3">
+              <h2 class="chart-title">Top 15 bưu cục tồn đơn chưa gán nhiều nhất</h2>
+              <div class="chart-container">
+                <canvas id="chart-t2-top-warehouses"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+          <!-- Province Breakdown Table -->
+          <div class="dashboard-section-card border-info">
+            <div class="section-card-header">
+              <h2 class="section-card-title text-info">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="section-header-icon">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+                Thống kê đơn tồn đọng theo Tỉnh thành
+              </h2>
+              <span class="section-card-subtitle">Phân tích tổng đơn và mức độ trễ nghiêm trọng (120-192h &amp; trên 192h) cho từng tỉnh thành</span>
+            </div>
+
+            <div class="severe-leaderboard-container">
+              <table class="leaderboard-table">
+                <thead>
+                  <tr>
+                    <th>Tỉnh / Thành phố</th>
+                    <th style="text-align: center;">Tổng đơn</th>
+                    <th style="text-align: center; color: var(--warning);">Trễ 120 – 192h</th>
+                    <th style="text-align: center; color: var(--danger);">Trễ &gt; 192h</th>
+                    <th style="text-align: center;">Tổng trễ nghiêm trọng</th>
+                    <th style="text-align: center;">Tỉ lệ trễ</th>
+                  </tr>
+                </thead>
+                <tbody id="province-leaderboard-tbody">
+                  <tr>
+                    <td colspan="6" style="text-align: center; padding: 20px; color: var(--text-secondary);">
+                      Chưa có dữ liệu. Hãy bấm "Đồng bộ dữ liệu".
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        <!-- PANE: HELD CARGO (Đơn treo luân chuyển GIAO/TRẢ) -->
+        <div class="tab-pane" id="pane-held">
+          <!-- KPIs -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-icon-wrapper purple">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                </svg>
+              </div>
+              <div class="kpi-content">
+                <span class="kpi-title">Tổng đơn treo luân chuyển</span>
+                <span class="kpi-value" id="kpi-held-total">0</span>
+                <span class="kpi-subtext">Đang bị giữ tại bưu cục</span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-icon-wrapper orange">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="12" y1="8" x2="12" y2="12"/>
+                  <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+              </div>
+              <div class="kpi-content">
+                <span class="kpi-title">Số bưu cục giữ hàng</span>
+                <span class="kpi-value" id="kpi-held-po">0</span>
+                <span class="kpi-subtext">Bưu cục chưa cho đi</span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-icon-wrapper blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+              </div>
+              <div class="kpi-content">
+                <span class="kpi-title">Tỉnh thành bị kẹt hàng</span>
+                <span class="kpi-value" id="kpi-held-prov">0</span>
+                <span class="kpi-subtext">Khu vực phát sinh</span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-icon-wrapper red">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                </svg>
+              </div>
+              <div class="kpi-content">
+                <span class="kpi-title">Hàng treo lâu (&gt;24 giờ)</span>
+                <span class="kpi-value" id="kpi-held-24h">0</span>
+                <span class="kpi-subtext">Mốc BL trễ trên 24h</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Held Cargo Overview Summary Table (NEW) -->
+          <div class="dashboard-section-card border-purple">
+            <div class="section-card-header">
+              <h2 class="section-card-title text-purple">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="section-header-icon">
+                  <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                </svg>
+                Bảng Tổng Quan — Đơn Treo Luân Chuyển
+              </h2>
+              <span class="section-card-subtitle">Thống kê tổng hợp các chỉ số quan trọng của sheet Đơn treo luân chuyển GIAO/TRẢ</span>
+            </div>
+            <div id="held-summary-grid" class="summary-overview-grid">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- PO Severe Backlog (held sheet, NEW) -->
+          <div class="dashboard-section-card border-danger">
+            <div class="section-card-header">
+              <h2 class="section-card-title text-danger">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="section-header-icon">
+                  <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+                </svg>
+                Xếp hạng Bưu cục có đơn treo nghiêm trọng (&gt;120h) — Luân chuyển
+              </h2>
+              <span class="section-card-subtitle">Bưu cục có đơn treo luân chuyển trễ mốc 120–192h và trên 192h — sắp xếp theo tổng đơn trễ</span>
+            </div>
+            <div class="severe-leaderboard-container">
+              <table class="leaderboard-table">
+                <thead>
+                  <tr>
+                    <th>Bưu cục</th>
+                    <th style="text-align:center;color:var(--warning);">Treo 120–192h</th>
+                    <th style="text-align:center;color:var(--danger);">Treo &gt;192h</th>
+                    <th style="text-align:center;font-weight:700;color:var(--danger);">Tổng đơn treo trễ</th>
+                    <th style="text-align:center;">Tỉ lệ / Tổng đơn PO</th>
+                  </tr>
+                </thead>
+                <tbody id="po-severe-held-tbody">
+                  <tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-secondary);">Chưa có dữ liệu. Hãy bấm "Đồng bộ dữ liệu".</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Cargo Holding Leaderboard Table -->
+          <div class="dashboard-section-card border-purple">
+            <div class="section-card-header">
+              <h2 class="section-card-title text-purple">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="section-header-icon">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                </svg>
+                Thống kê các AM có bưu cục đang giữ hàng (chưa luân chuyển)
+              </h2>
+              <span class="section-card-subtitle">Hiển thị số lượng bưu cục và đơn hàng bị treo của từng Quản lý khu vực (AM)</span>
+            </div>
+            
+            <div class="severe-leaderboard-container">
+              <table class="leaderboard-table">
+                <thead>
+                  <tr>
+                    <th>AM Name (Quản lý)</th>
+                    <th style="text-align: center;">Số bưu cục đang giữ hàng</th>
+                    <th style="text-align: center; font-weight: 700; color: var(--purple);">Tổng lượng đơn hàng bị giữ</th>
+                    <th>Bưu cục giữ nhiều nhất</th>
+                    <th style="text-align: center;">Lượng đơn giữ</th>
+                  </tr>
+                </thead>
+                <tbody id="held-leaderboard-tbody">
+                  <tr>
+                    <td colspan="5" style="text-align: center; padding: 20px; color: var(--text-secondary);">
+                      Chưa có dữ liệu. Hãy bấm "Đồng bộ dữ liệu".
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Charts Grid -->
+          <div class="chart-layout-grid">
+            <div class="chart-card">
+              <h2 class="chart-title">Thời gian tồn đọng luân chuyển (BL)</h2>
+              <div class="chart-container">
+                <canvas id="chart-backlog-buckets"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <h2 class="chart-title">Cơ cấu khách hàng của đơn treo</h2>
+              <div class="chart-container small-pie">
+                <canvas id="chart-customers"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <h2 class="chart-title">Trạng thái đóng gói đơn treo</h2>
+              <div class="chart-container small-pie">
+                <canvas id="chart-t1-status"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card span-2">
+              <h2 class="chart-title">Lượng đơn treo luân chuyển theo Tỉnh</h2>
+              <div class="chart-container">
+                <canvas id="chart-provinces-backlog"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <h2 class="chart-title">Lượng đơn treo theo AM</h2>
+              <div class="chart-container">
+                <canvas id="chart-t1-am"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card span-3">
+              <h2 class="chart-title">Top 15 bưu cục găm giữ nhiều hàng nhất</h2>
+              <div class="chart-container">
+                <canvas id="chart-t1-top-postoffices"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANE: DATA LOOKUP TABLE -->
+        <div class="tab-pane" id="pane-data">
+          <div class="pane-filters">
+            <h2 class="pane-headline">Tra cứu dữ liệu đơn hàng</h2>
+            <div class="filter-controls">
+              <div class="search-input-group">
+                <input type="text" id="data-search-input" placeholder="Tìm kiếm theo Mã đơn hàng, Bưu cục, Tỉnh thành...">
+              </div>
+              <div class="filter-select-group">
+                <select id="data-select-source">
+                  <option value="tab2">Báo cáo 2 (raw_TTS_chua_gan_chuyen)</option>
+                  <option value="tab1">Báo cáo 1 (Đơn treo luân chuyển)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="data-table-container">
+            <table class="data-grid-table">
+              <thead>
+                <tr id="table-headers-row">
+                  <!-- Dynamic headers -->
+                </tr>
+              </thead>
+              <tbody id="table-body">
+                <tr>
+                  <td colspan="10" style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                    Chưa đồng bộ dữ liệu. Vui lòng bấm "Đồng bộ dữ liệu" ở trên.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-pagination">
+            <span class="pagination-info" id="table-pagination-info">Hiển thị 0 - 0 trong số 0 đơn hàng</span>
+            <div class="pagination-buttons">
+              <button class="pagination-btn" id="btn-pag-prev" disabled>Trước</button>
+              <button class="pagination-btn" id="btn-pag-next" disabled>Sau</button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">Cấu hình Google Sheets</h2>
+        <button class="modal-close-btn" id="btn-close-settings" aria-label="Đóng cài đặt">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="input-group">
+          <label for="cfg-db-title">Tiêu đề Dashboard</label>
+          <input type="text" id="cfg-db-title" placeholder="Ví dụ: Báo cáo vận hành">
+        </div>
+
+        <div class="input-group">
+          <label for="cfg-sheet-id">Google Spreadsheet ID</label>
+          <input type="text" id="cfg-sheet-id" placeholder="ID của Google Sheet">
+          <span class="input-help">Đảm bảo trang tính của bạn đã được thiết lập quyền "Bất kỳ ai có liên kết đều có thể xem" (Anyone with link can view).</span>
+        </div>
+
+        <hr class="modal-divider">
+
+        <h3 class="section-title">Cấu hình Báo cáo 1 (Treo luân chuyển)</h3>
+        <div class="form-row">
+          <div class="input-group flex-2">
+            <label for="cfg-t1-name">Tên hiển thị</label>
+            <input type="text" id="cfg-t1-name" placeholder="Ví dụ: Đơn Treo Luân Chuyển">
+          </div>
+          <div class="input-group flex-1">
+            <label for="cfg-t1-gid">Tab GID</label>
+            <input type="text" id="cfg-t1-gid" placeholder="225033236">
+          </div>
+        </div>
+
+        <h3 class="section-title">Cấu hình Báo cáo 2 (Chưa gán chuyến)</h3>
+        <div class="form-row">
+          <div class="input-group flex-2">
+            <label for="cfg-t2-name">Tên hiển thị</label>
+            <input type="text" id="cfg-t2-name" placeholder="Ví dụ: raw_TTS_chua_gan_chuyen">
+          </div>
+          <div class="input-group flex-1">
+            <label for="cfg-t2-gid">Tab GID</label>
+            <input type="text" id="cfg-t2-gid" placeholder="0">
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="modal-btn secondary" id="btn-reset-settings">Khôi phục mặc định</button>
+        <button class="modal-btn primary" id="btn-save-settings">Lưu & Đồng bộ lại</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
